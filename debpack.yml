@@ -1,0 +1,42 @@
+# withsecure_epp.yml
+---
+- hosts: all
+  tasks:
+
+      - name: Gather package facts
+        # Using built-in package_facts to gather all packages apt has installed
+        package_facts:
+          manager: apt
+
+      - name: Install Package
+        # check if package is already installed
+        when: '"package-name" not in ansible_facts.packages'
+        block:
+            - name: Make directory
+              ansible.builtin.file:
+                path: /home/ansible/package-name
+                state: directory
+
+            - name: Copy .deb installation media
+              copy:
+                src: /home/ansible/package-name/package.deb
+                dest: /home/ansible/package-name/package.deb
+
+            - name: Install dependencies
+              apt:
+                update_cache: yes
+                pkg:
+                  - moon-buggy
+                  - cowsay
+                  - cowsay-off
+                state: latest
+              become: true
+
+            - name: Install Package
+              apt:
+                  deb: /home/ansible/package-name/package.deb
+              become: true
+
+            - name: Configure something after installation
+              command: <some arbritary command>
+              become: true
